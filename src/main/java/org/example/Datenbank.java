@@ -1,11 +1,5 @@
 package org.example;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-
-
+import java.sql.*;
 
 
 public class Datenbank {
@@ -14,14 +8,22 @@ public class Datenbank {
     // Lege drei private Attribute an:
     //   a) die URL zur Datenbank als String:  "jdbc:sqlite:naehrwerte.db"
     //      -> "jdbc:sqlite:" = benutze den SQLite-Treiber
+    private String url = "jdbc:sqlite:naehrwerte.db";
     //      -> "naehrwerte.db" = Dateiname (wird automatisch erstellt, wenn es sie nicht gibt)
     //   b) die Verbindung, Typ: Connection
+    private Connection conn;
+
     //   c) (optional) den SQL-Befehl für die Tabelle als String – oder du schreibst ihn erst in Schritt 4
     // Achtung: Bei Attributen musst du den Typ ausschreiben, "var" geht hier nicht.
 
 
     // SCHRITT 3: Konstruktor
     //   a) Schreibe einen Konstruktor:  public Datenbank() ...
+    public Datenbank() throws SQLException {
+
+        conn = DriverManager.getConnection(url);
+        createTable();
+    }
     //   b) Hänge "throws SQLException" an, weil der Verbindungsaufbau schiefgehen kann.
     //   c) Öffne die Verbindung mit DriverManager.getConnection(...) und übergib die URL.
     //   d) Speichere das Ergebnis im Connection-Attribut.
@@ -30,6 +32,22 @@ public class Datenbank {
 
     // SCHRITT 4: Methode, die die Tabelle anlegt
     //   a) Schreibe eine private Methode, z. B. tabelleAnlegen(), auch mit "throws SQLException".
+    private void createTable() throws SQLException {
+        String sql = """
+                CREATE TABLE IF NOT EXISTS lebensmittel (
+                    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name          TEXT NOT NULL UNIQUE,
+                    kcal          REAL NOT NULL,
+                    eiweiss       REAL NOT NULL,
+                    fett          REAL NOT NULL,
+                    kohlenhydrate REAL NOT NULL
+                )
+                """;
+
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute(sql);
+        }
+    }
     //
     //   b) Schreibe den SQL-Befehl als String. Grundaufbau:
     //
